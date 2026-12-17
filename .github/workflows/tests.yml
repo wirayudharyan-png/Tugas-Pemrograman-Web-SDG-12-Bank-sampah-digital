@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, curl, zip, sqlite3, pdo_sqlite, gd, fileinfo
+          coverage: none
+
+      # Repositori ini berisi kode aplikasi; kerangka Laravel dibuat oleh scripts/setup.sh
+      - name: Build project
+        run: bash scripts/setup.sh build
+
+      - name: Run tests
+        working-directory: build
+        run: php artisan test
+
+      - name: Code style (Pint)
+        working-directory: build
+        run: ./vendor/bin/pint --test
+        continue-on-error: true
